@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenAI Debug Proxy</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1><a href="/ui">OpenAI Debug Proxy</a></h1>
+      <nav>
+        <a href="/ui">Requests</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <div class="container">
+      <small>Logging to {{ ("/app/data") if not request else "" }}</small>
+    </div>
+  </footer>
+</body>
+</html>
+

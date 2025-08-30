@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Request {{ record.id }}</h2>
+
+<div class="grid">
+  <section>
+    <h3>Overview</h3>
+    <div class="kv">
+      <div><b>Time:</b> {{ record.created_at | int | datetime }}</div>
+      <div><b>Method:</b> {{ record.method }}</div>
+      <div><b>Path:</b> {{ record.path }}{% if record.query %}?{{ record.query }}{% endif %}</div>
+      <div><b>Status:</b> {{ record.response_status }}</div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Request</h3>
+    {% if has_messages %}
+      <div class="chat">
+        {% for m in record.request_body_json.messages %}
+          {% set role = m.role or 'user' %}
+          <div class="msg {{ role }}">
+            <div class="role">{{ role }}</div>
+            <div class="bubble">
+              {% if m.content is string %}
+                <pre>{{ m.content }}</pre>
+              {% elif m.content is iterable %}
+                {% for part in m.content %}
+                  {% if part.type == 'text' %}
+                    <pre>{{ part.text }}</pre>
+                  {% else %}
+                    <pre>{{ part | tojson(indent=2) }}</pre>
+                  {% endif %}
+                {% endfor %}
+              {% else %}
+                <pre>{{ m | tojson(indent=2) }}</pre>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% elif record.request_body_json %}
+      <pre class="code">{{ record.request_body_json | tojson(indent=2) }}</pre>
+    {% elif record.request_body_text %}
+      <pre class="code">{{ record.request_body_text }}</pre>
+    {% else %}
+      <em>No request body</em>
+    {% endif %}
+  </section>
+
+  <section>
+    <h3>Response</h3>
+    {% if record.response_body_json %}
+      <pre class="code">{{ record.response_body_json | tojson(indent=2) }}</pre>
+    {% elif record.response_body_text %}
+      <pre class="code">{{ record.response_body_text }}</pre>
+    {% else %}
+      <em>Binary or empty response (saved to file)</em>
+    {% endif %}
+  </section>
+
+  <section>
+    <h3>Headers</h3>
+    <div class="two-col">
+      <div>
+        <h4>Request Headers</h4>
+        <pre class="code">{{ record.request_headers | tojson(indent=2) }}</pre>
+      </div>
+      <div>
+        <h4>Response Headers</h4>
+        <pre class="code">{{ record.response_headers | tojson(indent=2) }}</pre>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+{% endblock %}
+

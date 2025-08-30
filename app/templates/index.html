@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Requests</h2>
+
+<div class="actions">
+  <form method="post" action="/ui/clear" onsubmit="return confirm('Delete all logs? This cannot be undone.');">
+    <button type="submit" class="btn btn-danger">Delete all logs</button>
+  </form>
+  <div style="flex:1"></div>
+  <a href="/ui" class="btn">Refresh</a>
+  
+</div>
+
+<table class="req-table">
+  <thead>
+    <tr>
+      <th>Time</th>
+      <th>Method</th>
+      <th>Path</th>
+      <th>Status</th>
+      <th>ID</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for rec in records %}
+    <tr>
+      <td>{{ rec.created_at | int | datetime }}</td>
+      <td>{{ rec.method }}</td>
+      <td class="truncate"><a href="/ui/requests/{{ rec.id }}">{{ rec.path }}{% if rec.query %}?{{ rec.query }}{% endif %}</a></td>
+      <td>{{ rec.response_status }}</td>
+      <td class="mono">{{ rec.id }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No requests logged yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
