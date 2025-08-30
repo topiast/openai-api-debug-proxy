@@ -15,6 +15,16 @@
 
   <section>
     <h3>Request</h3>
+    {% if record.request_body_json and record.request_body_json.tools %}
+      <div style="margin-bottom:10px;">
+        <button class="btn" type="button" onclick="toggleTools('tools-global')">
+          View tools ({{ record.request_body_json.tools | length }})
+        </button>
+      </div>
+      <div id="tools-global" class="code" style="display:none; margin-bottom:12px;">
+        <pre>{{ record.request_body_json.tools | tojson(indent=2) }}</pre>
+      </div>
+    {% endif %}
     {% if has_messages %}
       <div class="chat">
         {% for m in record.request_body_json.messages %}
@@ -25,15 +35,40 @@
               {% if m.content is string %}
                 <pre>{{ m.content }}</pre>
               {% elif m.content is iterable %}
+                {% set msg_index = loop.index0 %}
                 {% for part in m.content %}
                   {% if part.type == 'text' %}
                     <pre>{{ part.text }}</pre>
                   {% else %}
                     <pre>{{ part | tojson(indent=2) }}</pre>
                   {% endif %}
+                  {% if part.tools %}
+                    {% set part_tools_id = 'tools-' ~ msg_index ~ '-' ~ loop.index0 %}
+                    <div style="margin-top:8px;">
+                      <button class="btn" type="button" onclick="toggleTools('{{ part_tools_id }}')">
+                        View tools ({{ part.tools | length }})
+                      </button>
+                    </div>
+                    <div id="{{ part_tools_id }}" class="code" style="display:none; margin-top:8px;">
+                      <pre>{{ part.tools | tojson(indent=2) }}</pre>
+                    </div>
+                  {% endif %}
                 {% endfor %}
               {% else %}
                 <pre>{{ m | tojson(indent=2) }}</pre>
+              {% endif %}
+
+              {# Assistant tool calls (OpenAI tool_calls on message) #}
+              {% if m.tool_calls %}
+                {% set calls_id = 'toolcalls-' ~ loop.index0 %}
+                <div style="margin-top:8px;">
+                  <button class="btn" type="button" onclick="toggleTools('{{ calls_id }}')">
+                    View tool calls ({{ m.tool_calls | length }})
+                  </button>
+                </div>
+                <div id="{{ calls_id }}" class="code" style="display:none; margin-top:8px;">
+                  <pre>{{ m.tool_calls | tojson(indent=2) }}</pre>
+                </div>
               {% endif %}
             </div>
           </div>
@@ -76,4 +111,3 @@
 </div>
 
 {% endblock %}
-

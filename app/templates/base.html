@@ -23,6 +23,13 @@
       <small>Logging to {{ ("/app/data") if not request else "" }}</small>
     </div>
   </footer>
+  <script>
+    function toggleTools(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var cur = (el.style.display || '').toLowerCase();
+      el.style.display = (cur === 'none' || cur === '') ? 'block' : 'none';
+    }
+  </script>
 </body>
 </html>
-
